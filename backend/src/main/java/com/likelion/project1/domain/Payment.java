@@ -5,9 +5,10 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 import com.likelion.project1.Category;
+import com.likelion.project1.dto.PutPaymentRequest;
 
 @Entity
-@Table(name = "attachments")
+@Table(name = "payments")
 @Getter @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor @Builder
@@ -29,12 +30,13 @@ public class Payment {
     @JoinColumn(name = "post_id")
     private User user;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private LocalDateTime spentDate;
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+    @Column
     private LocalDateTime deletedAt;    
 
     @PrePersist void onCreate() {
@@ -44,5 +46,12 @@ public class Payment {
     }
     @PreUpdate void onUpdate(){
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public void update(PutPaymentRequest request){
+        this.category = request.category();
+        this.title = request.title();
+        this.spentDate = request.spentDate();
+        this.amount = request.amount();
     }
 }

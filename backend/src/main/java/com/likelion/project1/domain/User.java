@@ -4,10 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
 
-import com.likelion.project1.Category;
-
 @Entity
-@Table(name = "attachments")
+@Table(name = "users")
 @Getter @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor @Builder
@@ -15,18 +13,13 @@ public class User {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Category category;
+    @Column(nullable = false, length=32, updatable = false)
+    private String username;
+    @Column(nullable = false, length=255)
+    private String password;
+    @Column(nullable = false, length=32)
+    private String nickname;
 
-    @Column
-    private String title;
-
-    @Column(nullable = false)
-    private Long amount;
-
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime spentDate;
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
     @Column(nullable = false)
@@ -40,5 +33,10 @@ public class User {
     }
     @PreUpdate void onUpdate(){
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public void update(String password, String nickname){
+        this.password = password;
+        this.nickname = nickname;
     }
 }

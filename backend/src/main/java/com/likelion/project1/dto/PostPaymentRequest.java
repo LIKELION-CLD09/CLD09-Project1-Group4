@@ -1,8 +1,8 @@
 package com.likelion.project1.dto;
 
-import com.likelion.project1.Category;
-import com.likelion.project1.domain.User;
+import java.time.LocalDateTime;
 
-public record PostPaymentRequest(Category category, String title, Long amount, User user) {
-    
+import com.likelion.project1.Category;
+
+public record PostPaymentRequest(Category category, String title, Long amount, LocalDateTime spentDate) {
 }
