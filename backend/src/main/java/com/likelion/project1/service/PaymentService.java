@@ -1,17 +1,23 @@
 package com.likelion.project1.service;
 
 import com.likelion.project1.repository.PaymentRepository;
-import com.likelion.project1.Category;
+import com.likelion.project1.repository.UserRepository;
+import com.likelion.project1.common.Category;
 import com.likelion.project1.domain.Payment;
 import com.likelion.project1.domain.User;
 import com.likelion.project1.dto.GetPaymentResponse;
+import com.likelion.project1.dto.PageResponse;
 import com.likelion.project1.dto.GetPaymentMonthlyResponse;
 import com.likelion.project1.dto.GetPaymentCategoryResponse;
 import com.likelion.project1.dto.PostPaymentRequest;
 import com.likelion.project1.dto.PutPaymentRequest;
 
-import java.time.LocalDateTime;
+import com.likelion.project1.common.exception.*;
 
+import java.time.LocalDateTime;
+import java.time.temporal.TemporalAdjusters;
+
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor 
 public class PaymentService {
     private final PaymentRepository paymentRepository;
+    private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
     public PageResponse<GetPaymentResponse> listPayments(Pageable pageable) {
@@ -34,15 +41,16 @@ public class PaymentService {
         Page<Payment> payments = (category == null) ?
         paymentRepository.findByDeletedFalse(pageable) : 
         paymentRepository.findByCategory(category, pageable);
-        return new PageResponse<>(payments, GetPaymentCategoryResponse::new);
+        return new PageResponse<>(payments, (pay -> new GetPaymentCategoryResponse(category, pay)));
     }
 
     @Transactional(readOnly = true)
     public PageResponse<GetPaymentMonthlyResponse> listMonthlyPayments(LocalDateTime date, Pageable pageable) {
         Page<Payment> payments = (date == null) ?
         paymentRepository.findByDeletedFalse(pageable) : 
-        paymentRepository.findByCategory(date, pageable);
-        return new PageResponse<>(payments, GetPaymentCategoryResponse::new);
+        paymentRepository.findByMonth(date.with(TemporalAdjusters.firstDayOfMonth())
+        , date.with(TemporalAdjusters.lastDayOfMonth()), pageable);
+        return new PageResponse<>(payments, (pay -> new GetPaymentMonthlyResponse(date, pay)));
     }
 
     @Transactional
@@ -60,7 +68,7 @@ public class PaymentService {
     }
 
     @Transactional 
-    public Long editPayment(Long userId, Long paymentId, PutPaymentRequest request) {
+    public void editPayment(Long userId, Long paymentId, PutPaymentRequest request) {
         Payment payment = findActive(paymentId);
         checkOwner(payment, userId);
         payment.update(request);

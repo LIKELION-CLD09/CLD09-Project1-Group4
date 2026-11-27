@@ -1,7 +1,8 @@
 package com.likelion.project1.dto;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 import com.likelion.project1.domain.Payment;
 
-public record GetPaymentMonthlyResponse(LocalDate time, Payment[] payments){
+public record GetPaymentMonthlyResponse(LocalDateTime time, Payment payment){
 };

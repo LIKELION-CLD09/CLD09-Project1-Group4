@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
 
-import com.likelion.project1.Category;
+import com.likelion.project1.common.Category;
 import com.likelion.project1.dto.PutPaymentRequest;
 
 @Entity
@@ -53,5 +53,8 @@ public class Payment {
         this.title = request.title();
         this.spentDate = request.spentDate();
         this.amount = request.amount();
+    }
+    public boolean isDeleted() {
+        return !(this.deletedAt == null);
     }
 }
