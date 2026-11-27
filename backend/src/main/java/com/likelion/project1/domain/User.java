@@ -1,0 +1,44 @@
+package com.likelion.project1.domain;
+
+import jakarta.persistence.*;
+import lombok.*;
+import java.time.LocalDateTime;
+
+import com.likelion.project1.Category;
+
+@Entity
+@Table(name = "attachments")
+@Getter @Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor @Builder
+public class User {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Category category;
+
+    @Column
+    private String title;
+
+    @Column(nullable = false)
+    private Long amount;
+
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime spentDate;
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
+    private LocalDateTime deletedAt;    
+
+    @PrePersist void onCreate() {
+        this.createdAt =
+        this.updatedAt =
+        LocalDateTime.now();
+    }
+    @PreUpdate void onUpdate(){
+        this.updatedAt = LocalDateTime.now();
+    }
+}
