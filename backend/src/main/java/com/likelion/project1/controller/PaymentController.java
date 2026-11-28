@@ -20,9 +20,9 @@ import com.likelion.project1.dto.PageResponse;
 import com.likelion.project1.dto.PageResponseCategory;
 import com.likelion.project1.dto.PageResponseMonthly;
 import com.likelion.project1.dto.PostPaymentRequest;
-import com.likelion.project1.security.CustomUserDetails;
 import com.likelion.project1.common.ApiResponse;
 import com.likelion.project1.common.Category;
+import com.likelion.project1.domain.User;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -59,19 +59,19 @@ public class PaymentController {
 
     @PostMapping
     // 결제내역 추가
-    public ApiResponse<Long> addPayment(@AuthenticationPrincipal CustomUserDetails user, @RequestBody PostPaymentRequest request){
+    public ApiResponse<Long> addPayment(@AuthenticationPrincipal User user, @RequestBody PostPaymentRequest request){
         return ApiResponse.ok(paymentService.addPayment(user.getId(), request));
     }
 
     @PutMapping("/{paymentId}")
     // 결제내역 수정
-    public ApiResponse<Void> modifyPayment(@AuthenticationPrincipal CustomUserDetails user, @PathVariable Long paymentId, @RequestBody PostPaymentRequest request){
+    public ApiResponse<Void> modifyPayment(@AuthenticationPrincipal User user, @PathVariable Long paymentId, @RequestBody PostPaymentRequest request){
         paymentService.editPayment(user.getId(), paymentId, request);
         return ApiResponse.ok();
     }
 
     @DeleteMapping("/{paymentId}")
-    public ApiResponse<Void> deletePayment(@AuthenticationPrincipal CustomUserDetails user, @PathVariable Long paymentId){
+    public ApiResponse<Void> deletePayment(@AuthenticationPrincipal User user, @PathVariable Long paymentId){
         paymentService.deletePayment(user.getId(), paymentId);
         return ApiResponse.ok();
     }
