@@ -10,7 +10,6 @@ import org.springframework.data.repository.query.Param;
 import com.likelion.project1.common.Category;
 import com.likelion.project1.domain.Payment;
 
-// TODO: Repositories should be interfaces to extend JpaRepository
 public interface PaymentRepository extends JpaRepository<Payment, Long>{
     @Query("SELECT p FROM Payment p WHERE p.deletedAt IS NULL")
     Page<Payment> findByDeletedFalse(Pageable pageable);

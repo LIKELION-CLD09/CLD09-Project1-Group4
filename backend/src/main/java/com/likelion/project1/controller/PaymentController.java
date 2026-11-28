@@ -3,6 +3,7 @@ package com.likelion.project1.controller;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,9 +20,9 @@ import com.likelion.project1.dto.PageResponse;
 import com.likelion.project1.dto.PageResponseCategory;
 import com.likelion.project1.dto.PageResponseMonthly;
 import com.likelion.project1.dto.PostPaymentRequest;
+import com.likelion.project1.security.CustomUserDetails;
 import com.likelion.project1.common.ApiResponse;
 import com.likelion.project1.common.Category;
-import com.likelion.project1.domain.User;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -56,41 +57,41 @@ public class PaymentController {
             return ApiResponse.ok(paymentService.listCategoryPayments(category, pageable));
     }
 
-    // @PostMapping
-    // // 결제내역 추가
-    // public ApiResponse<Long> addPayment(User user, @RequestBody PostPaymentRequest request){
-    //     return ApiResponse.ok(paymentService.addPayment(user.getId(), request));
-    // }
-
-    // @PutMapping("/{paymentId}")
-    // // 결제내역 수정
-    // public ApiResponse<Void> modifyPayment(User user, @PathVariable Long paymentId, @RequestBody PutPaymentRequest request){
-    //     paymentService.editPayment(user.getId(), paymentId, request);
-    //     return ApiResponse.ok();
-    // }
-
-    // @DeleteMapping("/{paymentId}")
-    // public ApiResponse<Void> deletePayment(User user, @PathVariable Long paymentId){
-    //     paymentService.deletePayment(user.getId(), paymentId);
-    //     return ApiResponse.ok();
-    // }
-
     @PostMapping
     // 결제내역 추가
-    public ApiResponse<Long> addPayment(@RequestBody PostPaymentRequest request){
-        return ApiResponse.ok(paymentService.addPayment((long) 1, request));
+    public ApiResponse<Long> addPayment(@AuthenticationPrincipal CustomUserDetails user, @RequestBody PostPaymentRequest request){
+        return ApiResponse.ok(paymentService.addPayment(user.getId(), request));
     }
 
     @PutMapping("/{paymentId}")
     // 결제내역 수정
-    public ApiResponse<Void> modifyPayment(@PathVariable Long paymentId, @RequestBody PostPaymentRequest request){
-        paymentService.editPayment((long) 1, paymentId, request);
+    public ApiResponse<Void> modifyPayment(@AuthenticationPrincipal CustomUserDetails user, @PathVariable Long paymentId, @RequestBody PostPaymentRequest request){
+        paymentService.editPayment(user.getId(), paymentId, request);
         return ApiResponse.ok();
     }
 
     @DeleteMapping("/{paymentId}")
-    public ApiResponse<Void> deletePayment(@PathVariable Long paymentId){
-        paymentService.deletePayment((long) 1, paymentId);
+    public ApiResponse<Void> deletePayment(@AuthenticationPrincipal CustomUserDetails user, @PathVariable Long paymentId){
+        paymentService.deletePayment(user.getId(), paymentId);
         return ApiResponse.ok();
     }
+
+    // @PostMapping
+    // // 결제내역 추가
+    // public ApiResponse<Long> addPayment(@RequestBody PostPaymentRequest request){
+    //     return ApiResponse.ok(paymentService.addPayment((long) 1, request));
+    // }
+
+    // @PutMapping("/{paymentId}")
+    // // 결제내역 수정
+    // public ApiResponse<Void> modifyPayment(@PathVariable Long paymentId, @RequestBody PostPaymentRequest request){
+    //     paymentService.editPayment((long) 1, paymentId, request);
+    //     return ApiResponse.ok();
+    // }
+
+    // @DeleteMapping("/{paymentId}")
+    // public ApiResponse<Void> deletePayment(@PathVariable Long paymentId){
+    //     paymentService.deletePayment((long) 1, paymentId);
+    //     return ApiResponse.ok();
+    // }
 }
