@@ -7,10 +7,9 @@ import com.likelion.project1.domain.Payment;
 import com.likelion.project1.domain.User;
 import com.likelion.project1.dto.GetPaymentResponse;
 import com.likelion.project1.dto.PageResponse;
-import com.likelion.project1.dto.GetPaymentMonthlyResponse;
-import com.likelion.project1.dto.GetPaymentCategoryResponse;
+import com.likelion.project1.dto.PageResponseCategory;
+import com.likelion.project1.dto.PageResponseMonthly;
 import com.likelion.project1.dto.PostPaymentRequest;
-import com.likelion.project1.dto.PutPaymentRequest;
 
 import com.likelion.project1.common.exception.*;
 
@@ -37,20 +36,20 @@ public class PaymentService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<GetPaymentCategoryResponse> listCategoryPayments(Category category, Pageable pageable) {
+    public PageResponseCategory<GetPaymentResponse> listCategoryPayments(Category category, Pageable pageable) {
         Page<Payment> payments = (category == null) ?
         paymentRepository.findByDeletedFalse(pageable) : 
         paymentRepository.findByCategory(category, pageable);
-        return new PageResponse<>(payments, (pay -> new GetPaymentCategoryResponse(category, pay)));
+        return new PageResponseCategory<>(category, payments, GetPaymentResponse::new);
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<GetPaymentMonthlyResponse> listMonthlyPayments(LocalDateTime date, Pageable pageable) {
+    public PageResponseMonthly<GetPaymentResponse> listMonthlyPayments(LocalDateTime date, Pageable pageable) {
         Page<Payment> payments = (date == null) ?
         paymentRepository.findByDeletedFalse(pageable) : 
         paymentRepository.findByMonth(date.with(TemporalAdjusters.firstDayOfMonth())
         , date.with(TemporalAdjusters.lastDayOfMonth()), pageable);
-        return new PageResponse<>(payments, (pay -> new GetPaymentMonthlyResponse(date, pay)));
+        return new PageResponseMonthly<>(date, payments, GetPaymentResponse::new);
     }
 
     @Transactional
@@ -68,7 +67,7 @@ public class PaymentService {
     }
 
     @Transactional 
-    public void editPayment(Long userId, Long paymentId, PutPaymentRequest request) {
+    public void editPayment(Long userId, Long paymentId, PostPaymentRequest request) {
         Payment payment = findActive(paymentId);
         checkOwner(payment, userId);
         payment.update(request);

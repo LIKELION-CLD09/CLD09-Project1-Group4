@@ -5,7 +5,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 import com.likelion.project1.common.Category;
-import com.likelion.project1.dto.PutPaymentRequest;
+import com.likelion.project1.dto.PostPaymentRequest;
 
 @Entity
 @Table(name = "payments")
@@ -26,8 +26,8 @@ public class Payment {
     @Column(nullable = false)
     private Long amount;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
     private User user;
 
     @Column(nullable = false)
@@ -48,7 +48,7 @@ public class Payment {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public void update(PutPaymentRequest request){
+    public void update(PostPaymentRequest request){
         this.category = request.category();
         this.title = request.title();
         this.spentDate = request.spentDate();
