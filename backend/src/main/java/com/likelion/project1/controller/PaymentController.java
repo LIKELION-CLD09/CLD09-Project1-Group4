@@ -24,7 +24,9 @@ import com.likelion.project1.common.Category;
 import com.likelion.project1.domain.User;
 import com.likelion.project1.dto.GetPaymentCategoryResponse;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import lombok.RequiredArgsConstructor;
 
@@ -43,8 +45,9 @@ public class PaymentController {
     }
     @GetMapping("/monthly")
     // AuthenticationPrincipal이 미리 설정되어 있어야 하나?
-    public ApiResponse<PageResponse<GetPaymentMonthlyResponse>> getPaymentsMonthly(@RequestParam LocalDateTime date,
+    public ApiResponse<PageResponse<GetPaymentMonthlyResponse>> getPaymentsMonthly(@RequestParam String month,
         @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable){
+            LocalDateTime date = LocalDate.parse(month+"-01", DateTimeFormatter.ofPattern("yyyy-MM-dd")).atStartOfDay();
             return ApiResponse.ok(paymentService.listMonthlyPayments(date, pageable));
     }
     @GetMapping("/category")

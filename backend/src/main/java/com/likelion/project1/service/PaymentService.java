@@ -55,7 +55,7 @@ public class PaymentService {
 
     @Transactional
     public Long addPayment(Long userId, PostPaymentRequest request) {
-        User user = userRepository.findByUserId(userId)
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다."));
         Payment payment = Payment.builder()
                 .category(request.category())
@@ -92,7 +92,7 @@ public class PaymentService {
     @Transactional 
     // 소유자 또는 ADMIN 검증
     private void checkOwner(Payment payment, Long userId) {
-        User user = userRepository.findByUserId(userId)
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다."));
         boolean isOwner = payment.getUser().equals(user);
         if (!isOwner) {

@@ -27,7 +27,7 @@ public class Payment {
     private Long amount;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "post_id")
+    @JoinColumn(name = "id")
     private User user;
 
     @Column(nullable = false)

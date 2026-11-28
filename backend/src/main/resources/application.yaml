@@ -24,9 +24,6 @@ server:
       cookie:
         same-site: none
         secure: true
-    multipart:
-      max-file-size: 5MB
-      max-request-size: 20MB
 # springdoc:
 #   api-docs:
 #     path:
