@@ -1,6 +1,7 @@
 package com.likelion.project1.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import java.time.LocalDateTime;
 
@@ -17,20 +18,20 @@ public class Payment {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false) @NotBlank 
     private Category category;
 
     @Column
     private String title;
 
-    @Column(nullable = false)
+    @Column(nullable = false) @NotBlank 
     private Long amount;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false) @NotBlank 
     private User user;
 
-    @Column(nullable = false)
+    @Column(nullable = false) @NotBlank 
     private LocalDateTime spentDate;
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

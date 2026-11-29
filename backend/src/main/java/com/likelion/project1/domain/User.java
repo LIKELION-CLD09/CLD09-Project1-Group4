@@ -1,6 +1,7 @@
 package com.likelion.project1.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -19,11 +20,11 @@ public class User implements UserDetails {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length=32, updatable = false)
+    @Column(nullable = false, length=32, updatable = false) @NotBlank 
     private String username;
-    @Column(nullable = false, length=255)
+    @Column(nullable = false, length=255) @NotBlank 
     private String password;
-    @Column(nullable = false, length=32)
+    @Column(nullable = false, length=32) @NotBlank 
     private String nickname;
 
     @Column(nullable = false, updatable = false)
