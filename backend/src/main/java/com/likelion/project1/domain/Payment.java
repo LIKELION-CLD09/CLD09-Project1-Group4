@@ -2,10 +2,14 @@ package com.likelion.project1.domain;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.likelion.project1.dto.PutPaymentRequest;
 
 import java.time.LocalDateTime;
 
@@ -13,6 +17,8 @@ import java.time.LocalDateTime;
 @Table(name = "payments")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor 
+@Builder 
 public class Payment {
 
     @Id
@@ -46,5 +52,10 @@ public class Payment {
     @Column
     private LocalDateTime deletedAt;
 
-
+    public void update(PutPaymentRequest request){
+        this.title = request.title();
+        this.title = request.title();
+        this.spentDate = request.date();
+        this.amount = request.amount();
+    }
 }
