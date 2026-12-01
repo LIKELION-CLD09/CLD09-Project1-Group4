@@ -5,30 +5,27 @@
 
 ### 윈도우 빌드
 * bash쉘 사용
+* database_name은 본인 DB 이름으로 (없으면 CREATE DATABASE IF NOT EXISTS database_name)
 ```
 ./gradlew.bat clean build
-mysql -u root < db/project_init.sql
+mysql -u root database_name < db/project_init.sql
 gradle bootRun
 ```
 
 
 ### 리눅스 빌드
 * bash쉘 사용
+* database_name은 본인 DB 이름으로 (없으면 CREATE DATABASE IF NOT EXISTS database_name)
 ```
 ./gradlew clean build
-mysql -u root < db/project_init.sql
+sudo mysql -u root database_name < db/project_init.sql
 gradle bootRun
 ```
 
 ### .env 설정
-* SPRING_DATASOURCE_DDL: 개발 중엔 update (테이블 자동 생성/변경)
-* SPRING_DOCKER_COMPOSE_ENABLED: 개발 중엔 false (아니면 gradle bootRun에서 docker compose가 실행되서 에러가 나옴)
-```
-SPRING_DATASOURCE_URL=localhost
-SPRING_DATASOURCE_PORT=3306
-SPRING_DATASOURCE_DB=lion_wallet
-SPRING_DATASOURCE_USERNAME=project1
-SPRING_DATASOURCE_PASSWORD=password
-SPRING_DATASOURCE_DDL=validate
-SPRING_DOCKER_COMPOSE_ENABLED=false
-```
+* .env.example에서 바꿔야 하는 값
+    * SPRING_DATASOURCE_DB: 본인 DB 이름
+    * SPRING_DATASOURCE_USERNAME: 본인 mysql 사용자 이름
+    * SPRING_DATASOURCE_PASSWORD: 본인 mysql 사용자 비밀번호
+    * SPRING_DATASOURCE_DDL: 개발 중엔 update (테이블 자동 생성/변경)
+    * SPRING_DOCKER_COMPOSE_ENABLED: 개발 중엔 false (아니면 gradle bootRun에서 docker compose가 실행되서 에러가 나옴)
