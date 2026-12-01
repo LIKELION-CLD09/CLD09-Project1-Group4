@@ -1,5 +1,5 @@
 ## 프로젝트 빌드 방법
-### 요구사항
+### 의존성
 * JDK 21
     * 윈도우 환경에서는 JDK가 없으면 오라클 사이트에서 설치
     * 리눅스 환경에서는 JDK가 없으면 sudo apt install openjdk-21-jdk, sudo dnf install java-21-openjdk
