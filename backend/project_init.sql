@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS payments (
 	id BIGINT AUTO_INCREMENT,
-	category ENUM('고정지출','식비','취미','교통비','기타') NOT NULL,
+	category ENUM('FIXED','FOOD','HOBBY','TRANSPORT','MISC') NOT NULL,
 	title VARCHAR(32), amount BIGINT NOT NULL,
 	user_id BIGINT NOT NULL,
 	spent_date DATETIME NOT NULL,
