@@ -28,11 +28,12 @@ gradle bootRun
 ```
 ./gradlew clean build
 mysql -u root < db/project_init.sql
-gradle bootRun
+java -jar build/libs/project1-0.0.1.jar trace
 ```
 
 ### .env 설정
 * SPRING_DATASOURCE_DDL: 개발 중엔 update (테이블 자동 생성/변경)
+* SPRING_DOCKER_COMPOSE_ENABLED: 개발 중엔 false (아니면 gradle bootRun에서 docker compose가 실행되서 에러가 나옴)
 ```
 SPRING_DATASOURCE_URL=localhost
 SPRING_DATASOURCE_PORT=3306
@@ -40,4 +41,5 @@ SPRING_DATASOURCE_DB=lion_wallet
 SPRING_DATASOURCE_USERNAME=project1
 SPRING_DATASOURCE_PASSWORD=password
 SPRING_DATASOURCE_DDL=validate
+SPRING_DOCKER_COMPOSE_ENABLED=false
 ```

@@ -15,6 +15,9 @@ spring:
     show-sql: true
   config:
     import: optional:file:.env[.properties]
+  docker:
+    compose:
+      enabled: ${SPRING_DOCKER_COMPOSE_ENABLED}
 server:
   servlet:
     encoding:
