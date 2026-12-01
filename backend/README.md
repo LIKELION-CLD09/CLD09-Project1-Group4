@@ -1,4 +1,4 @@
-## 프로젝트 빌드 방법 (현재)
+## 프로젝트 빌드 방법
 ### 윈도우 빌드
 1. gradlew.bat clean build
     * JDK가 없으면 오라클 사이트에서 설치
@@ -27,13 +27,10 @@
 6. 브라우저에서 Port 80으로 접속
 
 ### .env 설정
-현재 테스트용이므로, 이후 Docker Compose 빌드에서는 SQL 테이블 생성부터 다시 수정 예정
-SPRING_DATASOURCE_URL=(MySQL 데이터베이스 URL, 대부분 localhost이지만 )
-SPRING_DATASOURCE_PORT=3306(MySQL 포트, MySQL 포트를 바꾸면 그 포트로 바꿔야 함)
+```
+SPRING_DATASOURCE_URL=localhost
+SPRING_DATASOURCE_PORT=3306
 SPRING_DATASOURCE_DB=lion_wallet
 SPRING_DATASOURCE_USERNAME=project1
 SPRING_DATASOURCE_PASSWORD=password
-
-## 프로젝트 빌드 방법 (완료) - 별도 feature로 지정
-1. docker compose up -d로 한번에 실행
-2. 브라우저에서 Port 80으로 접속
+```
