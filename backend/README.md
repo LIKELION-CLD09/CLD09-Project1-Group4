@@ -8,16 +8,17 @@
 ```
 ./gradlew.bat clean build
 mysql -u root < db/project_init.sql
-gradle bootRun
+./gradlew.bat bootRun
 ```
 
 
 ### 리눅스 빌드
 * bash쉘 사용
 ```
+chmod +x gradlew
 ./gradlew clean build
 mysql -u root < db/project_init.sql
-gradle bootRun
+./gradlew bootRun
 ```
 
 ### .env 설정
