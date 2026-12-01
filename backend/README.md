@@ -32,10 +32,12 @@ gradle bootRun
 ```
 
 ### .env 설정
+* SPRING_DATASOURCE_DDL: 개발 중엔 update (테이블 자동 생성/변경)
 ```
 SPRING_DATASOURCE_URL=localhost
 SPRING_DATASOURCE_PORT=3306
 SPRING_DATASOURCE_DB=lion_wallet
 SPRING_DATASOURCE_USERNAME=project1
 SPRING_DATASOURCE_PASSWORD=password
+SPRING_DATASOURCE_DDL=validate
 ```

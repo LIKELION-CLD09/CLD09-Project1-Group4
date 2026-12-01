@@ -11,7 +11,7 @@ spring:
       maximum-pool-size: 3
   jpa:
     hibernate:
-      ddl-auto: validate        # 개발 중엔 update (테이블 자동 생성/변경)
+      ddl-auto: ${SPRING_DATASOURCE_DDL}
     show-sql: true
   config:
     import: optional:file:.env[.properties]
