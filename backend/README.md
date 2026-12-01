@@ -8,8 +8,8 @@
 * database_name은 본인 DB 이름으로 (없으면 CREATE DATABASE IF NOT EXISTS database_name)
 ```
 ./gradlew.bat clean build
-mysql -u root database_name < db/project_init.sql
-gradle bootRun
+mysql -u root < db/project_init.sql
+./gradlew.bat bootRun
 ```
 
 
@@ -17,9 +17,10 @@ gradle bootRun
 * bash쉘 사용
 * database_name은 본인 DB 이름으로 (없으면 CREATE DATABASE IF NOT EXISTS database_name)
 ```
+chmod +x gradlew
 ./gradlew clean build
 sudo mysql -u root database_name < db/project_init.sql
-gradle bootRun
+./gradlew bootRun
 ```
 
 ### .env 설정
