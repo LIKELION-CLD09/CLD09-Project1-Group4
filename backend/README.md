@@ -14,6 +14,7 @@
 1. ./gradlew.bat clean build
 2. project_init.sql 복사 후 mysql shell에 붙여넣기
 3. java -jar /build/libs/project1-0.0.1.jar
+* bash쉘 사용
 ```
 ./gradlew.bat clean build
 mysql -u root < db/project_init.sql
@@ -25,6 +26,7 @@ gradle bootRun
 1. ./gradlew clean build
 2. project_init.sql 복사 후 mysql shell에 붙여넣기
 3. gradle bootRun
+* bash쉘 사용
 ```
 ./gradlew clean build
 mysql -u root < db/project_init.sql
