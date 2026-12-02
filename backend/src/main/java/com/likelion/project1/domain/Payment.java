@@ -31,9 +31,8 @@ public class Payment {
     @Column(nullable = false)
     private Long amount;
 
-//    TODO: user 생성 후 주석 해제
-//    @Column(nullable = false)
-//    private Long userId;
+    @Column(nullable = false)
+    private Long userId;
 
     @Column(nullable = false)
     private LocalDateTime spentDate;
@@ -51,7 +50,7 @@ public class Payment {
 
     public void update(PutPaymentRequest request){
         this.title = request.title();
-        this.title = request.title();
+        this.category = request.category();
         this.spentDate = request.date();
         this.amount = request.amount();
     }
