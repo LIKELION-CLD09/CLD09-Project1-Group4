@@ -28,6 +28,7 @@ sudo mysql -u root database_name < db/project_init.sql
 * .env.example에서 바꿔야 하는 값
     * DATASOURCE_DB: 본인 DB 이름
     * DATASOURCE_URL: DB URL
+    * DATASOURCE_PORT: mysql port (기본 3306)
     * DATASOURCE_USERNAME: 본인 mysql 사용자 이름
     * DATASOURCE_PASSWORD: 본인 mysql 사용자 비밀번호
     * DATASOURCE_DDL: 개발 중엔 update (테이블 자동 생성/변경)
