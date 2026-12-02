@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.likelion.project1.dto.PutPaymentRequest;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -47,5 +49,10 @@ public class Payment {
     @Column
     private LocalDateTime deletedAt;
 
-
+    public void update(PutPaymentRequest request){
+        this.title = request.title();
+        this.title = request.title();
+        this.spentDate = request.date();
+        this.amount = request.amount();
+    }
 }
