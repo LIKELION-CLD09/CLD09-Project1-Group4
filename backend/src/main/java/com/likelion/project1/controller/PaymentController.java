@@ -2,7 +2,6 @@ package com.likelion.project1.controller;
 
 import com.likelion.project1.dto.PaymentCreateRequest;
 import com.likelion.project1.dto.PaymentResponse;
-import com.likelion.project1.dto.PutPaymentRequest;
 import com.likelion.project1.service.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +34,7 @@ public class PaymentController {
 
     @PutMapping("/{paymentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void editPayment(@PathVariable Long paymentId, @RequestBody PutPaymentRequest request){
+    public void editPayment(@PathVariable Long paymentId, @RequestBody @Valid PaymentCreateRequest request){
         paymentService.editPayment(paymentId, request);
     }
 
