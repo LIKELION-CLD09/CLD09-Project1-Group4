@@ -1,3 +1,36 @@
+# Fill in the values yourself. Keys the documents ask for:
 spring:
   application:
     name: project1
+  datasource:
+    url: jdbc:mysql://${SPRING_DATASOURCE_URL}:${SPRING_DATASOURCE_PORT}/${SPRING_DATASOURCE_DB}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 3
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_DATASOURCE_DDL}
+    show-sql: true
+  config:
+    import: optional:file:.env[.properties]
+  docker:
+    compose:
+      enabled: ${SPRING_DOCKER_COMPOSE_ENABLED}
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+    session:
+      cookie:
+        same-site: none
+        secure: true
+
+# springdoc:
+#   api-docs:
+#     path:
+#   swagger-ui:
+#     path:
+#     operations-sorter:

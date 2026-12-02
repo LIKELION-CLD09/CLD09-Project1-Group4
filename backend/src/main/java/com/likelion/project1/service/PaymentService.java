@@ -6,14 +6,24 @@ import org.springframework.transaction.annotation.Transactional;
 import com.likelion.project1.domain.Payment;
 import com.likelion.project1.dto.PutPaymentRequest;
 import com.likelion.project1.repository.PaymentRepository;
+import com.likelion.project1.dto.PaymentResponse;
+import java.util.List;
 
 import lombok.RequiredArgsConstructor;
 
-@Service 
-@RequiredArgsConstructor 
+@Service
+@RequiredArgsConstructor
 public class PaymentService {
     private final PaymentRepository paymentRepository;
-    
+
+    @Transactional(readOnly = true)
+    public List<PaymentResponse> getAll() {
+        return paymentRepository.findAll()
+                .stream()
+                .map(PaymentResponse::from)
+                .toList();
+    }
+
     @Transactional 
     public void editPayment(Long paymentId, PutPaymentRequest putPaymentRequest){
         Payment payment = checkIfPaymentExists(paymentId);
