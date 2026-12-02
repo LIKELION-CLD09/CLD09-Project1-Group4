@@ -64,7 +64,7 @@ export const theme = createTheme({
           font: "inherit",
         },
         "#root": {
-          minHeight: "100vh",
+          height: "100vh",
         },
       },
     },
@@ -76,8 +76,11 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 4,
+          padding: "8px 12px",
           textTransform: "none",
+          fontSize: "16px",
           fontWeight: 700,
+          lineHeight: 1.5,
         },
       },
     },
