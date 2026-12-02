@@ -1,24 +1,19 @@
 package com.likelion.project1.controller;
 
+import com.likelion.project1.dto.PaymentCreateRequest;
 import com.likelion.project1.dto.PaymentResponse;
 import com.likelion.project1.dto.PutPaymentRequest;
 import com.likelion.project1.service.PaymentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
+import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.http.ResponseEntity;
+import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequiredArgsConstructor
+@RequiredArgsConstructor 
 @RequestMapping("/api/payments")
 public class PaymentController {
 
@@ -27,6 +22,15 @@ public class PaymentController {
     @GetMapping
     public List<PaymentResponse> getAll() {
         return paymentService.getAll();
+    }
+
+    @PostMapping
+    public ResponseEntity<PaymentResponse> create(@RequestBody @Valid
+                                                  PaymentCreateRequest request) {
+        PaymentResponse response = paymentService.create(request);
+        return ResponseEntity
+                .created(URI.create("/api/payments/" + response.id()))
+                .body(response);
     }
 
     @PutMapping("/{paymentId}")
