@@ -1,7 +1,6 @@
 package com.likelion.project1.dto;
 
 import com.likelion.project1.domain.Category;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
@@ -19,6 +18,6 @@ public record PaymentCreateRequest (
         @Positive(message = "금액은 0보다 커야 합니다.")
         Long amount,
 
-        @NotBlank(message = "지출 날짜는 필수입니다.")
+        @NotNull(message = "지출 날짜는 필수입니다.")
         LocalDateTime spentDate
 ) {}
