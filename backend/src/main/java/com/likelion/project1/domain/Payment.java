@@ -35,6 +35,7 @@ public class Payment {
     @Column(nullable = false)
     private Long amount;
 
+//    TODO: user 생성 후 주석 해제
 //    @Column(nullable = false)
 //    private Long userId;
 

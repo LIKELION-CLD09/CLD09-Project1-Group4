@@ -20,6 +20,7 @@ public class PaymentService {
         payment.update(putPaymentRequest);
     }
 
+    // TODO: Exception handling 방법을 정하지 않음
     private Payment checkIfPaymentExists(Long id){
         Payment payment = paymentRepository.findById(id).get();
         return payment;
