@@ -2,6 +2,7 @@ package com.likelion.project1.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.likelion.project1.domain.Payment;
@@ -10,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 
+@SQLRestriction("deleted_at IS NULL")
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Query("""
             SELECT p FROM Payment p
@@ -22,7 +24,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
                                               Pageable pageable);
 
     @Query("""
-            SELECT COALESCE(SUM(p.aount), 0)
+            SELECT COALESCE(SUM(p.amount), 0)
             FROM Payment p
             WHERE p.spentDate >= :start
             AND p.spentDate < :end
