@@ -53,9 +53,9 @@ jobs:
         # Provide the password for mysql
         env:
           MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
-          MYSQL_DATABASE: ${{ vars.SPRING_DATASOURCE_DB }}
-          MYSQL_USER: ${{ vars.SPRING_DATASOURCE_USERNAME }}
-          MYSQL_PASSWORD: ${{ secrets.SPRING_DATASOURCE_PASSWORD }}
+          MYSQL_DATABASE: ${{ vars.DATASOURCE_DB }}
+          MYSQL_USER: ${{ vars.DATASOURCE_USERNAME }}
+          MYSQL_PASSWORD: ${{ secrets.DATASOURCE_PASSWORD }}
         ports:
           - 3306:3306
         # Set health checks to wait until mysql has started
@@ -68,13 +68,13 @@ jobs:
           --health-start-period 30s
 
     env:
-      # TODO: update environment variable names for SPRING_DATASOURCE_URL, SPRING_DATASOURCE_PORT
-      SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/${{ vars.SPRING_DATASOURCE_DB }}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
-      SPRING_DATASOURCE_DB: ${{ vars.SPRING_DATASOURCE_DB }}
-      SPRING_DATASOURCE_USERNAME: ${{ vars.SPRING_DATASOURCE_USERNAME }}
-      SPRING_DATASOURCE_PASSWORD: ${{ secrets.SPRING_DATASOURCE_PASSWORD }}
-      SPRING_DATASOURCE_DDL: ${{ vars.SPRING_DATASOURCE_DDL }}
-      SPRING_DOCKER_COMPOSE_ENABLED: ${{ vars.SPRING_DOCKER_COMPOSE_ENABLED }}
+      DATASOURCE_URL: ${{ vars.DATASOURCE_URL }}
+      DATASOURCE_PORT: ${{ vars.DATASOURCE_PORT }}
+      DATASOURCE_DB: ${{ vars.DATASOURCE_DB }}
+      DATASOURCE_USERNAME: ${{ vars.DATASOURCE_USERNAME }}
+      DATASOURCE_PASSWORD: ${{ secrets.DATASOURCE_PASSWORD }}
+      DATASOURCE_DDL: ${{ vars.DATASOURCE_DDL }}
+      DOCKER_COMPOSE_ENABLED: ${{ vars.DOCKER_COMPOSE_ENABLED }}
       # PR events never push; workflow_dispatch pushes unless the dry-run input is checked
       DRY_RUN: ${{ github.event_name == 'pull_request' || inputs.dry-run }}
       # a PR merged into dev only builds: merging into main, artifact upload and tagging are skipped
@@ -105,7 +105,7 @@ jobs:
       env:
         MYSQL_PWD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
       working-directory: backend/
-      run: mysql -h 127.0.0.1 -P 3306 -u root "$SPRING_DATASOURCE_DB" < db/project_init.sql
+      run: mysql -h 127.0.0.1 -P 3306 -u root "$DATASOURCE_DB" < db/project_init.sql
 
     - name: Bump version patch
       working-directory: backend/
