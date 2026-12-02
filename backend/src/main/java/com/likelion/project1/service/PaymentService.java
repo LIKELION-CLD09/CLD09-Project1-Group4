@@ -61,11 +61,9 @@ public class PaymentService {
         return PaymentResponse.from(paymentRepository.save(payment));
     }
 
-    public MonthlyPaymentResponse getMonthlyPaymentList(YearMonth month, int page,int size) {
+    public MonthlyPaymentResponse getMonthlyPaymentList(YearMonth month, Pageable pageable) {
         LocalDateTime start = month.atDay(1).atStartOfDay();
         LocalDateTime end = month.plusMonths(1).atDay(1).atStartOfDay();
-
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "spentDate"));
 
         List<PaymentResponse> payments = paymentRepository.findByMonthAndDeletedFalse(start, end, pageable)
                 .map(PaymentResponse::from)
