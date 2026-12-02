@@ -18,7 +18,7 @@ public class PaymentService {
 
     @Transactional(readOnly = true)
     public List<PaymentResponse> getAll() {
-        return paymentRepository.findAllNotDeleted()
+        return paymentRepository.findAll()
                 .stream()
                 .map(PaymentResponse::from)
                 .toList();
@@ -38,6 +38,6 @@ public class PaymentService {
 
     // TODO: Exception handling 방법을 정하지 않음
     private Payment checkIfPaymentExists(Long id){
-        return paymentRepository.findByIdNotDeleted(id).get();
+        return paymentRepository.findById(id).get();
     }
 }
