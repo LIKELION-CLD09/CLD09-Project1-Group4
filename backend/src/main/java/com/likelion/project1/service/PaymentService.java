@@ -8,7 +8,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.likelion.project1.dto.PutPaymentRequest;
 import java.util.List;
+
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +23,18 @@ public class PaymentService {
                 .stream()
                 .map(PaymentResponse::from)
                 .toList();
+    }
+
+    @Transactional
+    public void editPayment(Long paymentId, PutPaymentRequest putPaymentRequest){
+        Payment payment = checkIfPaymentExists(paymentId);
+        payment.update(putPaymentRequest);
+    }
+
+    // TODO: Exception handling 방법을 정하지 않음
+    private Payment checkIfPaymentExists(Long id){
+        Payment payment = paymentRepository.findById(id).get();
+        return payment;
     }
 
     @Transactional
