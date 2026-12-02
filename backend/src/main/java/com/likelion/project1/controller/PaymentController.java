@@ -6,6 +6,7 @@ import com.likelion.project1.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -32,5 +33,11 @@ public class PaymentController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void editPayment(@PathVariable Long paymentId, @RequestBody PutPaymentRequest request){
         paymentService.editPayment(paymentId, request);
+    }
+
+    @DeleteMapping("/{paymentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePayment(@PathVariable Long paymentId){
+        paymentService.deletePayment(paymentId);
     }
 }

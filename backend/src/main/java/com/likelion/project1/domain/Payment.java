@@ -55,4 +55,8 @@ public class Payment {
         this.spentDate = request.date();
         this.amount = request.amount();
     }
+
+    public void delete(){
+        this.deletedAt = LocalDateTime.now();
+    }
 }
