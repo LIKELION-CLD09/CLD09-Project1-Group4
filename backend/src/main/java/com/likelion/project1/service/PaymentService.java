@@ -1,5 +1,7 @@
 package com.likelion.project1.service;
 
+import com.likelion.project1.domain.Payment;
+import com.likelion.project1.dto.PaymentCreateRequest;
 import com.likelion.project1.dto.PaymentResponse;
 import com.likelion.project1.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
@@ -10,14 +12,25 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class PaymentService {
     private final PaymentRepository paymentRepository;
 
-    @Transactional(readOnly = true)
     public List<PaymentResponse> getAll() {
         return paymentRepository.findAll()
                 .stream()
                 .map(PaymentResponse::from)
                 .toList();
+    }
+
+    @Transactional
+    public PaymentResponse create(PaymentCreateRequest request) {
+        Payment payment = Payment.builder()
+                .category(request.category())
+                .title(request.title())
+                .amount(request.amount())
+                .spentDate((request.spentDate()))
+                .build();
+        return PaymentResponse.from(paymentRepository.save(payment));
     }
 }
