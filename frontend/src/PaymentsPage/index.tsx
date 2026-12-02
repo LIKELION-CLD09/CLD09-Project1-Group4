@@ -19,7 +19,7 @@ export const PaymentsPage = () => {
 
         <PaymentsPageFiltersSection />
 
-        <Box sx={{ width: 552 }}>
+        <Box sx={{ height: 552, alignContent: 'center' }}>
           {/* TODO: #26 지출 내역 ui 구현 후 Box를 교체 */}
           <PaymentNotFound />
         </Box>
