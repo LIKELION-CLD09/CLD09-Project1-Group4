@@ -58,7 +58,7 @@ jobs:
       run: |
         pnpm version patch --no-git-tag-version
         build_version=fe_v$(pnpm pkg get version)
-        echo $build_version >> "$GITHUB_ENV"
+        echo build_version=$build_version >> "$GITHUB_ENV"
         git commit -am "chore: release FE v$(pnpm pkg get version)"
         git log --oneline -n1
 
