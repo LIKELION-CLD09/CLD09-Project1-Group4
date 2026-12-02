@@ -40,6 +40,7 @@ public class PaymentService {
     @Transactional
     public PaymentResponse create(PaymentCreateRequest request) {
         Payment payment = Payment.builder()
+                .userId(1L)     // TODO: 로그인 구현 후 실제 사용자 id로 변경
                 .category(request.category())
                 .title(request.title())
                 .amount(request.amount())
