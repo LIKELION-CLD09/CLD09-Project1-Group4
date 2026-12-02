@@ -18,7 +18,7 @@ public class PaymentService {
 
     @Transactional(readOnly = true)
     public List<PaymentResponse> getAll() {
-        return paymentRepository.findAll()
+        return paymentRepository.findAllNotDeleted()
                 .stream()
                 .map(PaymentResponse::from)
                 .toList();
