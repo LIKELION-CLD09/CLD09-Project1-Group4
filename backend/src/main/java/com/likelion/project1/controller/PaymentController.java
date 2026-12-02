@@ -8,6 +8,9 @@ import com.likelion.project1.service.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
@@ -57,8 +60,8 @@ public class PaymentController {
     @GetMapping("/monthly")
     public MonthlyPaymentResponse getMonthlyPaymentList(
             @RequestParam @DateTimeFormat(pattern = "yyyy-MM") YearMonth month,
-            @RequestParam(defaultValue = "1") @Min(1) int page,
-            @RequestParam(defaultValue = "10") @Min(1) int size) {
-        return paymentService.getMonthlyPaymentList(month, page, size);
+            @PageableDefault(size = 10, sort = "spentDate", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+        return paymentService.getMonthlyPaymentList(month, pageable);
     }
 }
