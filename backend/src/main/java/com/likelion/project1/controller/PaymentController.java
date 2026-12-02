@@ -27,7 +27,7 @@ public class PaymentController {
     }
 
     @GetMapping("/{category}")
-    public PaymentResponseCategory getByCategory(@PathVariable Category category){
+    public PaymentResponseCategory<Category> getByCategory(@PathVariable Category category){
         return paymentService.getAllByCategory(category);
     }
 

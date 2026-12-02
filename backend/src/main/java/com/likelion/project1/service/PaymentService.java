@@ -28,7 +28,7 @@ public class PaymentService {
                 .toList();
     }
 
-    public PaymentResponseCategory getAllByCategory(Category category){
+    public PaymentResponseCategory<Category> getAllByCategory(Category category){
         List<PaymentResponse> payments = paymentRepository.findByCategory(category)
                 .stream()
                 .map(PaymentResponse::from)
@@ -37,7 +37,7 @@ public class PaymentService {
                 .stream()
                 .mapToLong(Payment::getAmount)
                 .sum();
-        return new PaymentResponseCategory(category, payments, sumOfCategory);
+        return new PaymentResponseCategory<>(category, payments, sumOfCategory);
     }
 
     @Transactional
