@@ -28,6 +28,19 @@ jobs:
       with:
         version: 12
 
+    - name: Clean up changes
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git checkout .
+        git status
+
+    - name: Bump version
+      working-directory: frontend/
+      run: |
+        pnpm version patch --tag-version-prefix fe_v --message "chore: release FE v%s"
+        git log --oneline -n1
+
     - name: Install dependencies
       working-directory: frontend/
       run: pnpm ci
