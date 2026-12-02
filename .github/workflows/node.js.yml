@@ -36,11 +36,6 @@ jobs:
 
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [24.x]
-        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
-
     steps:
     - uses: actions/checkout@v7
       with:
@@ -61,7 +56,10 @@ jobs:
     - name: Bump version
       working-directory: frontend/
       run: |
-        pnpm version patch --no-git-tag-version --message "chore: release FE v%s"
+        pnpm version patch --no-git-tag-version
+        build_version=fe_v$(pnpm pkg get version)
+        echo $build_version >> "$GITHUB_ENV"
+        git commit -am "chore: release FE v$(pnpm pkg get version)"
         git log --oneline -n1
 
     - name: Install dependencies
@@ -84,7 +82,6 @@ jobs:
         git checkout .
         built=$(git rev-parse HEAD)
         git checkout main
-        build_version=fe_v$(pnpm pkg get version)
         git merge --no-ff "$built" -m "chore: merge dev into main for $build_version"
         git tag fe_v$build_version
         git push && git push --tags
