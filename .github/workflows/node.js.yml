@@ -9,6 +9,10 @@ on:
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
+    inputs:
+      dry-run:
+        default: false
+        type: boolean
 
 jobs:
   build:
@@ -56,6 +60,7 @@ jobs:
       run: pnpm build
 
     - name: Push back and merge into main
+      if: ${{ !inputs.dry-run }}
       run: |
         git push
         git checkout .
