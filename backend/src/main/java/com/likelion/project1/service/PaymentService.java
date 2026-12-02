@@ -1,9 +1,7 @@
 package com.likelion.project1.service;
 
 import com.likelion.project1.dto.MonthlyPaymentResponse;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import com.likelion.project1.domain.Payment;
 import com.likelion.project1.dto.PaymentCreateRequest;
 import com.likelion.project1.dto.PaymentResponse;
