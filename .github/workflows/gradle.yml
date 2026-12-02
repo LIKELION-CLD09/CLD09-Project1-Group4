@@ -12,10 +12,42 @@ on:
 
 jobs:
   build:
+    environment: CI
 
     runs-on: ubuntu-latest
     permissions:
       contents: read
+
+    # Reference: https://docs.github.com/ko/actions/tutorials/use-containerized-services/create-postgresql-service-containers#running-jobs-in-containers
+    # Service containers to run with `container-job`
+    services:
+      # Label used to access the service container
+      mysql:
+        # Docker Hub image
+        image: mysql:8.4
+        # Provide the password for mysql
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          MYSQL_DATABASE: ${{ vars.SPRING_DATASOURCE_DB }}
+          MYSQL_USER: ${{ vars.SPRING_DATASOURCE_USERNAME }}
+          MYSQL_PASSWORD: ${{ secrets.SPRING_DATASOURCE_PASSWORD }}
+        ports:
+          - 3306:3306
+        # Set health checks to wait until mysql has started
+        # (-h 127.0.0.1 forces TCP, so the temporary init server, which runs without networking, is not reported as ready)
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+          --health-start-period 30s
+
+    env:
+      SPRING_DATASOURCE_DB: ${{ vars.SPRING_DATASOURCE_DB }}
+      SPRING_DATASOURCE_USERNAME: ${{ vars.SPRING_DATASOURCE_USERNAME }}
+      SPRING_DATASOURCE_PASSWORD: ${{ secrets.SPRING_DATASOURCE_PASSWORD }}
+      SPRING_DATASOURCE_DDL: ${{ vars.SPRING_DATASOURCE_DDL }}
+      SPRING_DOCKER_COMPOSE_ENABLED: ${{ vars.SPRING_DOCKER_COMPOSE_ENABLED }}
 
     steps:
     # below lines come from https://github.com/actions/checkout#usage
@@ -35,5 +67,10 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
 
+    - name: Init sql
+      working-directory: backend/
+      run: mysql -h 127.0.0.1 -P 3306 -u root "$SPRING_DATASOURCE_DB" < db/project_init.sql
+
     - name: Build with Gradle Wrapper
+      working-directory: backend/
       run: ./gradlew build
