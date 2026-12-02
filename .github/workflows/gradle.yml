@@ -90,6 +90,8 @@ jobs:
       uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
 
     - name: Init sql
+      env:
+        MYSQL_PWD: ${{ vars.SPRING_DATASOURCE_PASSWORD }}
       working-directory: backend/
       run: mysql -h 127.0.0.1 -P 3306 -u root "$SPRING_DATASOURCE_DB" < db/project_init.sql
 
