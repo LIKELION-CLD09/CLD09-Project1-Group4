@@ -27,6 +27,7 @@ public class PaymentController {
         return paymentService.getAll();
     }
 
+    // TODO: Controller return type 통일 (단순 JSON or ResponseEntity or ResponseEntity wrapper)
     @PutMapping("/{paymentId}")
     public ResponseEntity<Void> editPayment(@PathVariable Long paymentId, @RequestBody PutPaymentRequest request){
         paymentService.editPayment(paymentId, request);
