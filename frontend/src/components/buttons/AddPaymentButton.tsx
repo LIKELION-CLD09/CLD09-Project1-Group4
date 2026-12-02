@@ -3,6 +3,7 @@ import Add from "@mui/icons-material/Add";
 
 export const AddPaymentButton = () => (
     <Button
+        sx={{ width: 144 }}
         variant="contained"
         startIcon={<Add />}
         onClick={() => {
