@@ -4,26 +4,27 @@ import com.likelion.project1.dto.MonthlyPaymentResponse;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import com.likelion.project1.domain.Payment;
+import com.likelion.project1.dto.PaymentCreateRequest;
+import com.likelion.project1.dto.PaymentResponse;
+import com.likelion.project1.repository.PaymentRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.likelion.project1.domain.Payment;
 import com.likelion.project1.dto.PutPaymentRequest;
-import com.likelion.project1.repository.PaymentRepository;
-import com.likelion.project1.dto.PaymentResponse;
 
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
 
-import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class PaymentService {
     private final PaymentRepository paymentRepository;
 
-    @Transactional(readOnly = true)
     public List<PaymentResponse> getAll() {
         return paymentRepository.findAll()
                 .stream()
@@ -31,7 +32,7 @@ public class PaymentService {
                 .toList();
     }
 
-    @Transactional 
+    @Transactional
     public void editPayment(Long paymentId, PutPaymentRequest putPaymentRequest){
         Payment payment = checkIfPaymentExists(paymentId);
         payment.update(putPaymentRequest);
@@ -41,6 +42,18 @@ public class PaymentService {
     private Payment checkIfPaymentExists(Long id){
         Payment payment = paymentRepository.findById(id).get();
         return payment;
+    }
+
+    @Transactional
+    public PaymentResponse create(PaymentCreateRequest request) {
+        Payment payment = Payment.builder()
+                .userId(1L)     // TODO: 로그인 구현 후 실제 사용자 id로 변경
+                .category(request.category())
+                .title(request.title())
+                .amount(request.amount())
+                .spentDate((request.spentDate()))
+                .build();
+        return PaymentResponse.from(paymentRepository.save(payment));
     }
 
     public MonthlyPaymentResponse getMonthlyPaymentList(YearMonth month, int page,int size) {
