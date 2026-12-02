@@ -55,12 +55,4 @@ public class Payment {
         this.amount = request.amount();
     }
 
-    private Payment(Category category, String title,
-                    Long amount, LocalDateTime spentDate){
-        this.category=category;
-        this.title=title;
-        this.amount=amount;
-        this.spentDate=spentDate;
-    }
-
 }
