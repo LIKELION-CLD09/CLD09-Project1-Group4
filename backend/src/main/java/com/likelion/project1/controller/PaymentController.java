@@ -2,6 +2,7 @@ package com.likelion.project1.controller;
 
 import com.likelion.project1.domain.Category;
 import com.likelion.project1.dto.PaymentResponse;
+import com.likelion.project1.dto.PaymentResponseCategory;
 import com.likelion.project1.dto.PutPaymentRequest;
 import com.likelion.project1.service.PaymentService;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,7 @@ public class PaymentController {
     }
 
     @GetMapping("/{category}")
-    public List<PaymentResponse> getByCategory(@PathVariable Category category){
+    public PaymentResponseCategory getByCategory(@PathVariable Category category){
         return paymentService.getAllByCategory(category);
     }
 
