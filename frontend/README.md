@@ -10,9 +10,9 @@
 
 ### 2. 패키지 매니저 `pnpm` or `npm`
 
-- 의존성 다운로드 (첫 실행시) `pnpm install`
-- 로컬 프로젝트 실행 `pnpm dev` or `npm run dev`
-- 프로젝트 빌드 `pnpm build`
+- **의존성 설치** (첫 실행시): `pnpm install` (또는 `npm install`)
+- **로컬 서버 실행**: `pnpm dev` (또는 `npm run dev`)
+- **프로덕션 빌드**: `pnpm build` (또는 `npm run build`)
 
 ## 환경변수 설정
 
@@ -26,4 +26,4 @@
 
 ## 테스트 환경
 
-** 브라우저 **: Chrome 브라우저
+**브라우저**: Chrome 브라우저
