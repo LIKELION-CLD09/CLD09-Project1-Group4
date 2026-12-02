@@ -1,11 +1,12 @@
 package com.likelion.project1.domain;
 
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.likelion.project1.dto.PaymentCreateRequest;
 
 import java.time.LocalDateTime;
 
@@ -13,6 +14,9 @@ import java.time.LocalDateTime;
 @Table(name = "payments")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder
+@SQLRestriction("deleted_at IS NULL")
 public class Payment {
 
     @Id
@@ -29,9 +33,8 @@ public class Payment {
     @Column(nullable = false)
     private Long amount;
 
-//    TODO: user 생성 후 주석 해제
-//    @Column(nullable = false)
-//    private Long userId;
+    @Column(nullable = false)
+    private Long userId;
 
     @Column(nullable = false)
     private LocalDateTime spentDate;
@@ -47,5 +50,15 @@ public class Payment {
     @Column
     private LocalDateTime deletedAt;
 
+    // TODO: 코드 리팩토링 때 수정 (PUT 메서드)
+    public void update(PaymentCreateRequest request){
+        this.title = request.title();
+        this.category = request.category();
+        this.spentDate = request.spentDate();
+        this.amount = request.amount();
+    }
 
+    public void delete(){
+        this.deletedAt = LocalDateTime.now();
+    }
 }

@@ -1,5 +1,7 @@
+import { PaymentsPage } from "./PaymentsPage";
+
 function App() {
-  return <div>멋사가계부</div>;
+  return <PaymentsPage />;
 }
 
 export default App;
