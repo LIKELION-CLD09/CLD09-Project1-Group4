@@ -8,13 +8,25 @@
 name: Java CI with Gradle
 
 on:
+  pull_request:
+    branches:
+      - dev
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - closed
   workflow_dispatch:
-    dry-run:
-      default: false
-      type: boolean
+    inputs:
+      dry-run:
+        description: 'Run every step but skip pushing to the repository'
+        default: false
+        type: boolean
 
 jobs:
   build:
+    # a PR closed without merging runs nothing
+    if: ${{ github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged }}
     environment: CI
 
     runs-on: ubuntu-latest
@@ -51,12 +63,17 @@ jobs:
       SPRING_DATASOURCE_PASSWORD: ${{ secrets.SPRING_DATASOURCE_PASSWORD }}
       SPRING_DATASOURCE_DDL: ${{ vars.SPRING_DATASOURCE_DDL }}
       SPRING_DOCKER_COMPOSE_ENABLED: ${{ vars.SPRING_DOCKER_COMPOSE_ENABLED }}
+      # PR events never push; workflow_dispatch pushes unless the dry-run input is checked
+      DRY_RUN: ${{ github.event_name == 'pull_request' || inputs.dry-run }}
+      # a PR merged into dev only builds: merging into main, artifact upload and tagging are skipped
+      BUILD_ONLY: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' }}
 
     steps:
     # below lines come from https://github.com/actions/checkout#usage
     - uses: actions/checkout@v7
       with:
-        ref: 'dev'
+        # an open PR is checked out as its merge result with dev (github.ref = refs/pull/<n>/merge); otherwise dev itself
+        ref: ${{ (github.event_name == 'pull_request' && github.event.action != 'closed') && github.ref || 'dev' }}
         # fetch all branches and history so that main can be checked out and merged with dev later
         fetch-depth: 0
     # below lines come from https://github.com/actions/setup-java#setup-java
@@ -85,8 +102,9 @@ jobs:
       working-directory: backend/
       run: ./gradlew build
 
-    - name: Push back
-      if: ${{ !inputs.dry-run }}
+    # committed even in a dry run: the later checkout/merge of main needs a clean working tree and a committer identity
+    - name: Commit version bump
+      if: ${{ env.BUILD_ONLY != 'true' }}
       working-directory: backend/
       run: |
         git config user.name "github-actions[bot]"
@@ -94,14 +112,22 @@ jobs:
         git add gradle.properties
         git status
         git commit -m "chore: bump version patch: $build_version"
-        git push
+
+    - name: Push back
+      if: ${{ env.BUILD_ONLY != 'true' && env.DRY_RUN != 'true' }}
+      working-directory: backend/
+      run: git push
 
     - name: Merge dev into main
+      if: ${{ env.BUILD_ONLY != 'true' }}
       run: |
+        # merge the commit just built rather than the branch name: an open PR is checked out detached, without a local dev branch
+        built=$(git rev-parse HEAD)
         git checkout main
-        git merge --no-ff dev -m "chore: merge dev into main for $build_version"
+        git merge --no-ff "$built" -m "chore: merge dev into main for $build_version"
 
     - name: Grasp artifact contents
+      if: ${{ env.BUILD_ONLY != 'true' }}
       run: |
         mkdir -p artifacts
         cp backend/build/libs/*.jar artifacts/
@@ -109,6 +135,7 @@ jobs:
         cp backend/README.md artifacts/
 
     - uses: actions/upload-artifact@v7
+      if: ${{ env.BUILD_ONLY != 'true' }}
       with:
         # Name of the artifact to upload.
         # Optional. Default is 'artifact'
@@ -125,7 +152,7 @@ jobs:
         overwrite: true
 
     - name: Push back with tag
-      if: ${{ !inputs.dry-run }}
+      if: ${{ env.BUILD_ONLY != 'true' && env.DRY_RUN != 'true' }}
       run: |
         git tag $build_version
         git push && git push --tags
