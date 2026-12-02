@@ -91,7 +91,7 @@ jobs:
 
     - name: Init sql
       env:
-        MYSQL_PWD: ${{ vars.SPRING_DATASOURCE_PASSWORD }}
+        MYSQL_PWD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
       working-directory: backend/
       run: mysql -h 127.0.0.1 -P 3306 -u root "$SPRING_DATASOURCE_DB" < db/project_init.sql
 
