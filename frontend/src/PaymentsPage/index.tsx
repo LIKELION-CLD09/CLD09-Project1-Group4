@@ -19,7 +19,7 @@ export const PaymentsPage = () => {
 
         <PaymentsPageFiltersSection />
 
-        <Box sx={{ height: 552, border: "2px dashed", borderColor: 'primary.main' }}>
+        <Box sx={{ flex: 1, border: "2px dashed", borderColor: 'primary.main' }}>
           {/* TODO: #26 지출 내역 ui 구현 후 Box를 교체 */}
           <PaymentNotFound />
         </Box>
@@ -35,6 +35,7 @@ const useStyles = () => {
     root: css`
       display: flex;
       flex-direction: column;
+      flex: 1;
       gap: ${theme.spacing(6)};
     `,
   };
