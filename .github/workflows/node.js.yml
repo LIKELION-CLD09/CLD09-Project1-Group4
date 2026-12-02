@@ -76,6 +76,7 @@ jobs:
 
     - name: Push back and merge into main
       if: ${{ env.DRY_RUN != 'true' }}
+      working-directory: frontend/
       run: |
         git push
         git checkout .
