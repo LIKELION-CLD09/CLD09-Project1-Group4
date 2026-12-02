@@ -112,6 +112,9 @@ jobs:
       # below line comes from https://docs.github.com/ko/actions/reference/workflows-and-actions/workflow-commands#example-of-writing-an-environment-variable-to-github_env
       run: echo "build_version=$(bash ./scripts/bump-version.sh)" >> "$GITHUB_ENV"
 
+    - name: Print bump version
+      run: echo $build_version
+
     - name: Build with Gradle Wrapper
       working-directory: backend/
       run: ./gradlew build
