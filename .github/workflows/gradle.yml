@@ -16,6 +16,16 @@ on:
       - reopened
       - synchronize
       - closed
+    paths:
+      - .github/workflows/gradle.yml
+      - backend/src/**
+      - backend/scripts/**
+      - backend/db/**
+      - backend/gradle/**
+      - backend/gradlew
+      - backend/*.gradle
+      - backend/settings.gradle
+      - backend/gradle.properties
   workflow_dispatch:
     inputs:
       dry-run:
