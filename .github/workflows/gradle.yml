@@ -16,7 +16,7 @@ jobs:
 
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
 
     # Reference: https://docs.github.com/ko/actions/tutorials/use-containerized-services/create-postgresql-service-containers#running-jobs-in-containers
     # Service containers to run with `container-job`
@@ -71,6 +71,22 @@ jobs:
       working-directory: backend/
       run: mysql -h 127.0.0.1 -P 3306 -u root "$SPRING_DATASOURCE_DB" < db/project_init.sql
 
+    - name: Bump version patch
+      working-directory: backend/
+      # below line comes from https://docs.github.com/ko/actions/reference/workflows-and-actions/workflow-commands#example-of-writing-an-environment-variable-to-github_env
+      run: echo "build_version=$(bash ./scripts/bump-version.sh)" >> "$GITHUB_ENV"
+
     - name: Build with Gradle Wrapper
       working-directory: backend/
       run: ./gradlew build
+
+    - name: Push back
+      working-directory: backend/
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add gradle.properties
+        git status
+        git commit -m "chore: bump version patch: $build_version"
+        git push
+
