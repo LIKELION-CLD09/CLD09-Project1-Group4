@@ -35,7 +35,7 @@ public class PaymentController {
                                                   PaymentCreateRequest request) {
         PaymentResponse response = paymentService.create(request);
         return ResponseEntity
-                .created(URI.create("/api/paymnets/" + response.id()))
+                .created(URI.create("/api/payments/" + response.id()))
                 .body(response);
     }
 }
