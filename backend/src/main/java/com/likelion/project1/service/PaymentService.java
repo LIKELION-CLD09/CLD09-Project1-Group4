@@ -1,5 +1,7 @@
 package com.likelion.project1.service;
 
+import com.likelion.project1.domain.Category;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +21,13 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public List<PaymentResponse> getAll() {
         return paymentRepository.findAll()
+                .stream()
+                .map(PaymentResponse::from)
+                .toList();
+    }
+
+    public List<PaymentResponse> getAllByCategory(Category category){
+        return paymentRepository.findByCategory(category)
                 .stream()
                 .map(PaymentResponse::from)
                 .toList();
