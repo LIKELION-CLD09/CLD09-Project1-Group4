@@ -1,8 +1,8 @@
 import { css } from "@emotion/react";
-import { Button, Tab, Tabs, useTheme } from "@mui/material";
-import { Add } from "@mui/icons-material";
+import { Tab, Tabs, useTheme } from "@mui/material";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
+import { AddPaymentButton } from "../buttons/AddPaymentButton";
 
 /**
  * 지출 목록 페이지 헤더 컴포넌트
@@ -26,15 +26,7 @@ export const PaymentsHeader = () => {
           지출 내역
         </Typography>
 
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={() => {
-            // TODO: 지출 추가 모달 열기
-          }}
-        >
-          지출 추가
-        </Button>
+        <AddPaymentButton />
       </div>
 
       <div css={st.tabDivider}>
