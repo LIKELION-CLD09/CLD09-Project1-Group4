@@ -13,7 +13,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequiredArgsConstructor
+@RequiredArgsConstructor 
 @RequestMapping("/api/payments")
 public class PaymentController {
 
@@ -24,12 +24,6 @@ public class PaymentController {
         return paymentService.getAll();
     }
 
-    @PutMapping("/{paymentId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void editPayment(@PathVariable Long paymentId, @RequestBody PutPaymentRequest request){
-        paymentService.editPayment(paymentId, request);
-    }
-
     @PostMapping
     public ResponseEntity<PaymentResponse> create(@RequestBody @Valid
                                                   PaymentCreateRequest request) {
@@ -37,5 +31,17 @@ public class PaymentController {
         return ResponseEntity
                 .created(URI.create("/api/payments/" + response.id()))
                 .body(response);
+    }
+
+    @PutMapping("/{paymentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void editPayment(@PathVariable Long paymentId, @RequestBody PutPaymentRequest request){
+        paymentService.editPayment(paymentId, request);
+    }
+
+    @DeleteMapping("/{paymentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePayment(@PathVariable Long paymentId){
+        paymentService.deletePayment(paymentId);
     }
 }

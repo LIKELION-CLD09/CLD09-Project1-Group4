@@ -48,6 +48,7 @@ public class Payment {
     @Column
     private LocalDateTime deletedAt;
 
+    // TODO: 코드 리팩토링 때 수정 (PUT 메서드)
     public void update(PutPaymentRequest request){
         this.title = request.title();
         this.category = request.category();
@@ -55,4 +56,7 @@ public class Payment {
         this.amount = request.amount();
     }
 
+    public void delete(){
+        this.deletedAt = LocalDateTime.now();
+    }
 }
