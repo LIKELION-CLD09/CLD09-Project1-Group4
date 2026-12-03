@@ -1,13 +1,7 @@
-import { PaymentsHeader } from "./components/PaymentsHeader/PaymentsHeader";
-import { CommonPageLayout } from "./Layout/CommonPageLayout/CommonPageLayout";
+import { PaymentsPage } from "./PaymentsPage";
 
 function App() {
-  return (
-    <CommonPageLayout>
-      <PaymentsHeader />
-      멋사가계부
-    </CommonPageLayout>
-  );
+  return <PaymentsPage />;
 }
 
 export default App;

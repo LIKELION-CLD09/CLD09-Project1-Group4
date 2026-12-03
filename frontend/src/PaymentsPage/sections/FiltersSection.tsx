@@ -5,6 +5,7 @@ import { useState } from "react";
 import { startOfMonth } from "date-fns";
 import { PaymentsCategorySelect } from "../../components/PaymentsCategorySelect/PaymentsCategorySelect";
 
+
 /**
  * 지출 내역 목록 페이지 - 필터 섹션 (유형 셀렉트 메뉴, 날짜)
  */
