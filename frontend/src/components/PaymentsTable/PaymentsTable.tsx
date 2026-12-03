@@ -113,25 +113,21 @@ export const PaymentsTable = () => {
               const displayCategory = CategoryHelper.getDisplayName(
                 payment.category,
               );
+              const displayDate = DateHelper.formatDotDate(payment.date);
 
               return (
                 <TableRow key={payment.id}>
                   <TableCell component="th" scope="row">
-                    {payment.description}
+                    {displayTitle}
                   </TableCell>
 
-                  <TableCell>{payment.amount.toLocaleString()}</TableCell>
-
-                  <TableCell>
-                    <Chip
-                      label={CategoryHelper.getDisplayName(payment.category)}
-                      size="small"
-                    />
-                  </TableCell>
+                  <TableCell>{displayAmount}</TableCell>
 
                   <TableCell>
-                    {DateHelper.formatDotDate(payment.date)}
+                    <Chip label={displayCategory} size="small" />
                   </TableCell>
+
+                  <TableCell>{displayDate}</TableCell>
 
                   <TableCell align="center">
                     <IconButton
