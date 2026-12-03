@@ -1,0 +1,85 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: ledger-mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER}
+      TZ: Asia/Seoul
+
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./backend/db/project_init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      # DB가 처음 만들어질 때 테이블 + 테스트 데이터 자동 생성 (ro: 읽기 전용)
+
+    networks:
+      - ledger-net
+
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 120s
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+
+    image: ledger-backend:1.0
+    container_name: ledger-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+
+    environment:
+      DATASOURCE_URL: mysql
+      DATASOURCE_PORT: 3306
+      DATASOURCE_DB: ${MYSQL_DATABASE}
+      DATASOURCE_USERNAME: ${MYSQL_USER}
+      DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      DATASOURCE_DDL: validate
+      DOCKER_COMPOSE_ENABLED: "false"
+      TZ: Asia/Seoul
+
+    networks:
+      - ledger-net
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+
+    image: ledger-frontend:1.0
+    container_name: ledger-frontend
+    restart: unless-stopped
+    ports:
+      - "5500:80"
+
+    networks:
+      - ledger-net
+
+    depends_on:
+      - backend
+
+
+volumes:
+  mysql-data:
+
+networks:
+  ledger-net:
+    driver: bridge
+
