@@ -40,9 +40,10 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     @Query("""
             SELECT COALESCE(SUM(p.amount), 0)
+            FROM Payment p
             WHERE p.spentDate >= :start
             AND p.spentDate < :end
-            ANd p.deletedAt IS NULL
+            AND p.deletedAt IS NULL
             """)
     Long sumAmountByMonthAndDeletedFalse(@Param("start") LocalDateTime start,
                                          @Param("end") LocalDateTime end);
