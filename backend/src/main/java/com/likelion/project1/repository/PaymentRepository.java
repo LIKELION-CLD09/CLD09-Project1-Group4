@@ -23,7 +23,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             WHERE p.category = :category
             AND p.deletedAt IS NULL
             """)
-    Page<Payment> findByCategoryAndDeletedFalse(@Param("category") Category category, Pageable pageable);
+    Page<Payment> findByCategoryAndDeletedFalse(@Param("category") Category category,
+                                                Pageable pageable);
     
     @Query("""
             SELECT p FROM Payment p
