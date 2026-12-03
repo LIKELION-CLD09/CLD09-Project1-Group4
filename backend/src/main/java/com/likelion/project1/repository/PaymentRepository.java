@@ -9,6 +9,8 @@ import org.springframework.data.repository.query.Param;
 import com.likelion.project1.domain.Category;
 import com.likelion.project1.domain.Payment;
 
+import java.time.LocalDateTime;
+
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     @Query("""
@@ -17,6 +19,16 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             AND p.deletedAt IS NULL
             """)
     Page<Payment> findByCategoryAndDeletedFalse(@Param("category") Category category, Pageable pageable);
+    
+    @Query("""
+            SELECT p FROM Payment p
+            WHERE p.spentDate >= :start
+            AND p.spentDate < :end
+            AND p.deletedAt IS NULL
+            """)
+    Page<Payment> findByMonthAndDeletedFalse(@Param("start")LocalDateTime start,
+                                              @Param("end") LocalDateTime end,
+                                              Pageable pageable);
 
     @Query("""
             SELECT COALESCE(SUM(p.amount), 0)
@@ -25,4 +37,13 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             AND p.deletedAt IS NULL
             """)
     Long sumAmountByCategoryAndDeletedFalse(@Param("category") Category category);
+
+    @Query("""
+            SELECT COALESCE(SUM(p.amount), 0)
+            WHERE p.spentDate >= :start
+            AND p.spentDate < :end
+            ANd p.deletedAt IS NULL
+            """)
+    Long sumAmountByMonthAndDeletedFalse(@Param("start") LocalDateTime start,
+                                         @Param("end") LocalDateTime end);
 }
