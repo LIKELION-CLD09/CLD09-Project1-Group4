@@ -1,41 +1,54 @@
+import { FilterList } from "@mui/icons-material";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
+  InputAdornment,
   MenuItem,
   OutlinedInput,
   Select,
-  InputAdornment,
   type SelectChangeEvent,
 } from "@mui/material";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import { useState } from "react";
+import { CATEGORY, type CategoryType } from "../../domain/category/category";
+import { CategoryHelper } from "../../domain/category/category-helper";
 
-export const PaymentsCategorySelect = () => {
-  const [category, setCategory] = useState("all");
+type PaymentsCategorySelectProps = {
+  value: "all" | CategoryType;
+  onChange: (value: "all" | CategoryType) => void;
+};
 
-  const handleChange = (event: SelectChangeEvent) => {
-    setCategory(event.target.value);
+/**
+ * 지출 내역 목록 페이지의 카테고리 (유형) 셀렉트
+ */
+export const PaymentsCategorySelect = ({
+  value,
+  onChange,
+}: PaymentsCategorySelectProps) => {
+  const handleChange = (event: SelectChangeEvent<"all" | CategoryType>) => {
+    onChange(event.target.value as "all" | CategoryType);
   };
 
   return (
     <Select
-      sx={{ width: 224 }}
-      value={category}
+      value={value}
       onChange={handleChange}
-      displayEmpty
-      aria-label="카테고리 선택"
+      IconComponent={ExpandMoreIcon}
       input={
         <OutlinedInput
           startAdornment={
             <InputAdornment position="start">
-              <KeyboardArrowDownIcon aria-hidden="true" />
+              <FilterList fontSize="small" />
             </InputAdornment>
           }
         />
       }
+      aria-label="유형 필터"
+      sx={{ minWidth: 224, height: 48, color: "text.secondary" }}
     >
       <MenuItem value="all">유형 전체</MenuItem>
-      <MenuItem value="food">식비</MenuItem>
-      <MenuItem value="transport">교통비</MenuItem>
-      <MenuItem value="shopping">쇼핑</MenuItem>
+      {Object.values(CATEGORY).map((category) => (
+        <MenuItem key={category} value={category}>
+          {CategoryHelper.getDisplayName(category)}
+        </MenuItem>
+      ))}
     </Select>
   );
 };
