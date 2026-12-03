@@ -1,5 +1,7 @@
 package com.likelion.project1.controller;
 
+import com.likelion.project1.domain.Category;
+import com.likelion.project1.dto.CategoryPaymentResponse;
 import com.likelion.project1.dto.MonthlyPaymentResponse;
 import com.likelion.project1.dto.PaymentCreateRequest;
 import com.likelion.project1.dto.PaymentResponse;
@@ -14,7 +16,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
 
 import java.time.YearMonth;
 import org.springframework.http.ResponseEntity;
@@ -61,5 +62,12 @@ public class PaymentController {
             @PageableDefault(size = 10, sort = "spentDate", direction = Sort.Direction.DESC)
             Pageable pageable) {
         return paymentService.getMonthlyPaymentList(month, pageable);
+    }
+
+    @GetMapping("/category")
+    public CategoryPaymentResponse getCategoryPaymentList(
+        @RequestParam Category category,
+        @PageableDefault(size = 10, sort = "spentDate", direction = Sort.Direction.DESC) Pageable pageable){
+        return paymentService.getCategoryPaymentList(category, pageable);
     }
 }
