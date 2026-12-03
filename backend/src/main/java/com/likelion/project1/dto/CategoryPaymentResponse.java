@@ -4,7 +4,7 @@ import com.likelion.project1.domain.Category;
 
 import java.util.List;
 
-public record PaymentResponseCategory(
+public record CategoryPaymentResponse(
     Category category,
     List<PaymentResponse> responses, 
     Long sum

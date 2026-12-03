@@ -5,9 +5,11 @@ import com.likelion.project1.domain.Category;
 import com.likelion.project1.domain.Payment;
 import com.likelion.project1.dto.PaymentCreateRequest;
 import com.likelion.project1.dto.PaymentResponse;
-import com.likelion.project1.dto.PaymentResponseCategory;
+import com.likelion.project1.dto.CategoryPaymentResponse;
 import com.likelion.project1.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,16 +30,12 @@ public class PaymentService {
                 .toList();
     }
 
-    public PaymentResponseCategory getAllByCategory(Category category){
-        List<PaymentResponse> payments = paymentRepository.findByCategory(category)
-                .stream()
+    public CategoryPaymentResponse getCategoryPaymentList(Category category, Pageable pageable) {
+        List<PaymentResponse> payments = paymentRepository.findByCategoryAndDeletedFalse(category, pageable)
                 .map(PaymentResponse::from)
-                .toList();
-        long sumOfCategory = paymentRepository.findByCategory(category)
-                .stream()
-                .mapToLong(Payment::getAmount)
-                .sum();
-        return new PaymentResponseCategory(category, payments, sumOfCategory);
+                .getContent();
+        long sumOfCategory = paymentRepository.sumAmountByCategoryAndDeletedFalse(category);
+        return new CategoryPaymentResponse(category, payments, sumOfCategory);
     }
 
     @Transactional

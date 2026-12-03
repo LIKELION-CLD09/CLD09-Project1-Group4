@@ -1,14 +1,17 @@
 package com.likelion.project1.controller;
 
 import com.likelion.project1.domain.Category;
+import com.likelion.project1.dto.CategoryPaymentResponse;
 import com.likelion.project1.dto.PaymentCreateRequest;
 import com.likelion.project1.dto.PaymentResponse;
-import com.likelion.project1.dto.PaymentResponseCategory;
 import com.likelion.project1.dto.PutPaymentRequest;
 import com.likelion.project1.service.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import java.net.URI;
@@ -27,8 +30,9 @@ public class PaymentController {
     }
 
     @GetMapping("/{category}")
-    public PaymentResponseCategory getByCategory(@PathVariable Category category){
-        return paymentService.getAllByCategory(category);
+    public CategoryPaymentResponse getByCategory(@RequestParam Category category,
+        @PageableDefault(size = 10, sort = "spentDate", direction = Sort.Direction.DESC) Pageable pageable){
+        return paymentService.getCategoryPaymentList(category, pageable);
     }
 
     @PostMapping
