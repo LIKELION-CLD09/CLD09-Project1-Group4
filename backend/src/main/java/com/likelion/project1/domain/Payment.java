@@ -3,9 +3,10 @@ package com.likelion.project1.domain;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import com.likelion.project1.dto.PutPaymentRequest;
+import com.likelion.project1.dto.PaymentCreateRequest;
 
 import java.time.LocalDateTime;
 
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder
+@SQLRestriction("deleted_at IS NULL")
 public class Payment {
 
     @Id
@@ -48,10 +50,10 @@ public class Payment {
     @Column
     private LocalDateTime deletedAt;
 
-    public void update(PutPaymentRequest request){
+    public void update(PaymentCreateRequest request){
         this.title = request.title();
         this.category = request.category();
-        this.spentDate = request.date();
+        this.spentDate = request.spentDate();
         this.amount = request.amount();
     }
 

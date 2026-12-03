@@ -1,0 +1,175 @@
+# This workflow uses actions that are not certified by GitHub.
+# They are provided by a third-party and are governed by
+# separate terms of service, privacy policy, and support
+# documentation.
+# This workflow will build a Java project with Gradle and cache/restore any dependencies to improve the workflow execution time
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-java-with-gradle
+
+name: Manual deployment BE
+
+on:
+  pull_request:
+    branches:
+      - dev
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - closed
+    paths:
+      - .github/workflows/gradle.yml
+      - backend/src/**
+      - backend/scripts/**
+      - backend/db/**
+      - backend/gradle/**
+      - backend/gradlew
+      - backend/*.gradle
+      - backend/settings.gradle
+      - backend/gradle.properties
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Run every step but skip pushing to the repository'
+        default: false
+        type: boolean
+
+jobs:
+  build:
+    # a PR closed without merging runs nothing
+    if: ${{ github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged }}
+    environment: CI
+
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    # Reference: https://docs.github.com/ko/actions/tutorials/use-containerized-services/create-postgresql-service-containers#running-jobs-in-containers
+    # Service containers to run with `container-job`
+    services:
+      # Label used to access the service container
+      mysql:
+        # Docker Hub image
+        image: mysql:8.4
+        # Provide the password for mysql
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          MYSQL_DATABASE: ${{ vars.DATASOURCE_DB }}
+          MYSQL_USER: ${{ vars.DATASOURCE_USERNAME }}
+          MYSQL_PASSWORD: ${{ secrets.DATASOURCE_PASSWORD }}
+        ports:
+          - 3306:3306
+        # Set health checks to wait until mysql has started
+        # (-h 127.0.0.1 forces TCP, so the temporary init server, which runs without networking, is not reported as ready)
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+          --health-start-period 30s
+
+    env:
+      DATASOURCE_URL: ${{ vars.DATASOURCE_URL }}
+      DATASOURCE_PORT: ${{ vars.DATASOURCE_PORT }}
+      DATASOURCE_DB: ${{ vars.DATASOURCE_DB }}
+      DATASOURCE_USERNAME: ${{ vars.DATASOURCE_USERNAME }}
+      DATASOURCE_PASSWORD: ${{ secrets.DATASOURCE_PASSWORD }}
+      DATASOURCE_DDL: ${{ vars.DATASOURCE_DDL }}
+      DOCKER_COMPOSE_ENABLED: ${{ vars.DOCKER_COMPOSE_ENABLED }}
+      # PR events never push; workflow_dispatch pushes unless the dry-run input is checked
+      DRY_RUN: ${{ github.event_name == 'pull_request' || inputs.dry-run }}
+      # a PR merged into dev only builds: merging into main, artifact upload and tagging are skipped
+      BUILD_ONLY: ${{ github.event_name == 'pull_request' && github.event.action == 'closed' }}
+
+    steps:
+    # below lines come from https://github.com/actions/checkout#usage
+    - uses: actions/checkout@v7
+      with:
+        # an open PR is checked out as its merge result with dev (github.ref = refs/pull/<n>/merge); otherwise dev itself
+        ref: ${{ (github.event_name == 'pull_request' && github.event.action != 'closed') && github.ref || 'dev' }}
+        # fetch all branches and history so that main can be checked out and merged with dev later
+        fetch-depth: 0
+    # below lines come from https://github.com/actions/setup-java#setup-java
+    - name: Set up JDK 21
+      uses: actions/setup-java@v6
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+    - run: java --version
+
+    # Configure Gradle for optimal use in GitHub Actions, including caching of downloaded dependencies.
+    # See: https://github.com/gradle/actions/blob/main/setup-gradle/README.md
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+
+    - name: Init sql
+      env:
+        MYSQL_PWD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+      working-directory: backend/
+      run: mysql -h 127.0.0.1 -P 3306 -u root "$DATASOURCE_DB" < db/project_init.sql
+
+    - name: Bump version patch
+      working-directory: backend/
+      # below line comes from https://docs.github.com/ko/actions/reference/workflows-and-actions/workflow-commands#example-of-writing-an-environment-variable-to-github_env
+      run: echo "build_version=$(bash ./scripts/bump-version.sh)" >> "$GITHUB_ENV"
+
+    - name: Print bump version
+      run: echo $build_version
+
+    - name: Build with Gradle Wrapper
+      working-directory: backend/
+      run: ./gradlew build
+
+    # committed even in a dry run: the later checkout/merge of main needs a clean working tree and a committer identity
+    - name: Commit version bump
+      if: ${{ env.BUILD_ONLY != 'true' }}
+      working-directory: backend/
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add gradle.properties
+        git status
+        git commit -m "chore: bump version patch: $build_version"
+
+    - name: Push back
+      if: ${{ env.BUILD_ONLY != 'true' && env.DRY_RUN != 'true' }}
+      working-directory: backend/
+      run: git push
+
+    - name: Merge dev into main
+      if: ${{ env.BUILD_ONLY != 'true' }}
+      run: |
+        # merge the commit just built rather than the branch name: an open PR is checked out detached, without a local dev branch
+        built=$(git rev-parse HEAD)
+        git checkout main
+        git merge --no-ff "$built" -m "chore: merge dev into main for $build_version"
+
+    - name: Grasp artifact contents
+      if: ${{ env.BUILD_ONLY != 'true' }}
+      run: |
+        mkdir -p artifacts
+        cp backend/build/libs/*.jar artifacts/
+        cp backend/db/* artifacts/
+        cp backend/README.md artifacts/
+
+    - uses: actions/upload-artifact@v7
+      if: ${{ env.BUILD_ONLY != 'true' }}
+      with:
+        # Name of the artifact to upload.
+        # Optional. Default is 'artifact'
+        name: 'cld09-proj1-group4-spring-be-${{ env.build_version }}'
+
+        # A file, directory or wildcard pattern that describes what to upload
+        # Required.
+        path: artifacts/
+
+        # If true, an artifact with a matching name will be deleted before a new one is uploaded.
+        # If false, the action will fail if an artifact for the given name already exists.
+        # Does not fail if the artifact does not exist.
+        # Optional. Default is 'false'
+        overwrite: true
+
+    - name: Push back with tag
+      if: ${{ env.BUILD_ONLY != 'true' && env.DRY_RUN != 'true' }}
+      run: |
+        git tag $build_version
+        git push && git push --tags

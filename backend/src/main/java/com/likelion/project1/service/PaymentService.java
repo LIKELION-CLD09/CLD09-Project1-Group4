@@ -13,7 +13,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.likelion.project1.dto.PutPaymentRequest;
 import java.util.List;
 
 
@@ -39,7 +38,7 @@ public class PaymentService {
     }
 
     @Transactional
-    public void editPayment(Long paymentId, PutPaymentRequest putPaymentRequest){
+    public void editPayment(Long paymentId, PaymentCreateRequest putPaymentRequest){
         Payment payment = checkIfPaymentExists(paymentId);
         payment.update(putPaymentRequest);
     }
