@@ -25,11 +25,10 @@ import java.util.List;
 public class PaymentService {
     private final PaymentRepository paymentRepository;
 
-    public List<PaymentResponse> getAll() {
-        return paymentRepository.findAll()
-                .stream()
+    public List<PaymentResponse> getAll(Pageable pageable) {
+        return paymentRepository.findAllByDeletedFalse(pageable)
                 .map(PaymentResponse::from)
-                .toList();
+                .getContent();
     }
 
     @Transactional

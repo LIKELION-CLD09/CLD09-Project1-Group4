@@ -31,8 +31,8 @@ public class PaymentController {
     private final PaymentService paymentService;
 
     @GetMapping
-    public List<PaymentResponse> getAll() {
-        return paymentService.getAll();
+    public List<PaymentResponse> getAll( @PageableDefault(size = 10, sort = "spentDate", direction = Sort.Direction.DESC) Pageable pageable) {
+        return paymentService.getAll(pageable);
     }
 
     @PostMapping

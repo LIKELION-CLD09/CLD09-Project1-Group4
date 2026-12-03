@@ -12,13 +12,19 @@ import com.likelion.project1.domain.Payment;
 import java.time.LocalDateTime;
 
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
+    @Query("""
+            SELECT p FROM Payment p
+            WHERE p.deletedAt IS NULL
+            """)
+    Page<Payment> findAllByDeletedFalse(Pageable pageable);
 
     @Query("""
             SELECT p FROM Payment p
             WHERE p.category = :category
             AND p.deletedAt IS NULL
             """)
-    Page<Payment> findByCategoryAndDeletedFalse(@Param("category") Category category, Pageable pageable);
+    Page<Payment> findByCategoryAndDeletedFalse(@Param("category") Category category,
+                                                Pageable pageable);
     
     @Query("""
             SELECT p FROM Payment p
