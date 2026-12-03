@@ -35,12 +35,6 @@ public class PaymentController {
         return paymentService.getAll();
     }
 
-    @GetMapping("/{category}")
-    public CategoryPaymentResponse getByCategory(@RequestParam Category category,
-        @PageableDefault(size = 10, sort = "spentDate", direction = Sort.Direction.DESC) Pageable pageable){
-        return paymentService.getCategoryPaymentList(category, pageable);
-    }
-
     @PostMapping
     public ResponseEntity<PaymentResponse> create(@RequestBody @Valid
                                                   PaymentCreateRequest request) {
@@ -68,5 +62,11 @@ public class PaymentController {
             @PageableDefault(size = 10, sort = "spentDate", direction = Sort.Direction.DESC)
             Pageable pageable) {
         return paymentService.getMonthlyPaymentList(month, pageable);
+    }
+
+    @GetMapping("/category")
+    public CategoryPaymentResponse getCategoryPaymentList(@RequestParam Category category,
+        @PageableDefault(size = 10, sort = "spentDate", direction = Sort.Direction.DESC) Pageable pageable){
+        return paymentService.getCategoryPaymentList(category, pageable);
     }
 }

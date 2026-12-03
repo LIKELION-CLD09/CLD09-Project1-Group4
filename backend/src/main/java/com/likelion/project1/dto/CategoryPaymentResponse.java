@@ -6,7 +6,7 @@ import java.util.List;
 
 public record CategoryPaymentResponse(
     Category category,
-    List<PaymentResponse> responses, 
-    Long sum
+    Long sum, 
+    List<PaymentResponse> responses
 ) {
 }

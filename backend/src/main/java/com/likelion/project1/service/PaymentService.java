@@ -32,14 +32,6 @@ public class PaymentService {
                 .toList();
     }
 
-    public CategoryPaymentResponse getCategoryPaymentList(Category category, Pageable pageable) {
-        List<PaymentResponse> payments = paymentRepository.findByCategoryAndDeletedFalse(category, pageable)
-                .map(PaymentResponse::from)
-                .getContent();
-        long sumOfCategory = paymentRepository.sumAmountByCategoryAndDeletedFalse(category);
-        return new CategoryPaymentResponse(category, payments, sumOfCategory);
-    }
-
     @Transactional
     public void editPayment(Long paymentId, PaymentCreateRequest putPaymentRequest){
         Payment payment = checkIfPaymentExists(paymentId);
@@ -82,4 +74,11 @@ public class PaymentService {
         return new MonthlyPaymentResponse(month.toString(), totalAmount, payments);
     }
 
+    public CategoryPaymentResponse getCategoryPaymentList(Category category, Pageable pageable) {
+        List<PaymentResponse> payments = paymentRepository.findByCategoryAndDeletedFalse(category, pageable)
+                .map(PaymentResponse::from)
+                .getContent();
+        long totalAmount = paymentRepository.sumAmountByCategoryAndDeletedFalse(category);
+        return new CategoryPaymentResponse(category, totalAmount, payments);
+    }
 }
