@@ -3,21 +3,21 @@ spring:
   application:
     name: project1
   datasource:
-    url: jdbc:mysql://${SPRING_DATASOURCE_URL}:${SPRING_DATASOURCE_PORT}/${SPRING_DATASOURCE_DB}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
-    username: ${SPRING_DATASOURCE_USERNAME}
-    password: ${SPRING_DATASOURCE_PASSWORD}
+    url: jdbc:mysql://${DATASOURCE_URL}:${DATASOURCE_PORT}/${DATASOURCE_DB}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${DATASOURCE_USERNAME}
+    password: ${DATASOURCE_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       maximum-pool-size: 3
   jpa:
     hibernate:
-      ddl-auto: ${SPRING_DATASOURCE_DDL}
+      ddl-auto: ${DATASOURCE_DDL}
     show-sql: true
   config:
     import: optional:file:.env[.properties]
   docker:
     compose:
-      enabled: ${SPRING_DOCKER_COMPOSE_ENABLED}
+      enabled: ${DOCKER_COMPOSE_ENABLED}
 server:
   servlet:
     encoding:
