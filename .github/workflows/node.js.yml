@@ -1,0 +1,87 @@
+# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
+
+name: Manual deployment FE
+
+on:
+  pull_request:
+    branches: [ "dev" ]
+    paths:
+      - .github/workflows/node.js.yml
+      - frontend/src/**
+      - frontend/index.html
+      - frontend/.gitignore
+      - frontend/pnpm-lock.yaml
+      - frontend/*.json
+      - frontend/vite.config.ts
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - closed
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        default: false
+        type: boolean
+
+jobs:
+  build:
+    # a PR closed without merging runs nothing
+    if: ${{ github.event_name != 'pull_request' || github.event.action != 'closed' || github.event.pull_request.merged }}
+    permissions:
+      contents: write
+    env:
+      DRY_RUN: ${{ github.event_name == 'pull_request' || inputs.dry-run }}
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - uses: pnpm/action-setup@v6
+      name: Install pnpm
+      with:
+        version: 12
+
+    - name: Clean up changes
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git checkout .
+        git status
+
+    - name: Bump version
+      working-directory: frontend/
+      run: |
+        pnpm version patch --no-git-tag-version
+        build_version=fe_v$(pnpm pkg get version)
+        echo build_version=$build_version >> "$GITHUB_ENV"
+        git commit -am "chore: release FE v$(pnpm pkg get version)"
+        git log --oneline -n1
+
+    - name: Install dependencies
+      working-directory: frontend/
+      run: pnpm ci
+
+    - name: Test
+      working-directory: frontend/
+      run: pnpm run --if-present test
+
+    - name: Build
+      working-directory: frontend/
+      run: pnpm build
+
+    - name: Push back and merge into main
+      if: ${{ env.DRY_RUN != 'true' }}
+      working-directory: frontend/
+      run: |
+        git push
+        git checkout .
+        built=$(git rev-parse HEAD)
+        git checkout main
+        git merge --no-ff "$built" -m "chore: merge dev into main for $build_version"
+        git tag fe_v$build_version
+        git push && git push --tags
