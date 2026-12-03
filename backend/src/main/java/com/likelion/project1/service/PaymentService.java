@@ -1,5 +1,7 @@
 package com.likelion.project1.service;
 
+import com.likelion.project1.dto.MonthlyPaymentResponse;
+import org.springframework.data.domain.Pageable;
 import com.likelion.project1.domain.Payment;
 import com.likelion.project1.dto.PaymentCreateRequest;
 import com.likelion.project1.dto.PaymentResponse;
@@ -8,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 
 
@@ -52,4 +56,18 @@ public class PaymentService {
                 .build();
         return PaymentResponse.from(paymentRepository.save(payment));
     }
+
+    public MonthlyPaymentResponse getMonthlyPaymentList(YearMonth month, Pageable pageable) {
+        LocalDateTime start = month.atDay(1).atStartOfDay();
+        LocalDateTime end = month.plusMonths(1).atDay(1).atStartOfDay();
+
+        List<PaymentResponse> payments = paymentRepository.findByMonthAndDeletedFalse(start, end, pageable)
+                .map(PaymentResponse::from)
+                .getContent();
+
+        Long totalAmount = paymentRepository.sumAmountByMonthAndDeletedFalse(start, end);
+
+        return new MonthlyPaymentResponse(month.toString(), totalAmount, payments);
+    }
+
 }
