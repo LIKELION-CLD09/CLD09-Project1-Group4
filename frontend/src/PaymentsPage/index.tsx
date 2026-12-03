@@ -1,7 +1,9 @@
 import { css } from "@emotion/react";
 import { PaymentsHeader } from "../components/PaymentsHeader/PaymentsHeader";
 import { CommonPageLayout } from "../Layout/CommonPageLayout/CommonPageLayout";
+import { PaymentNotFound } from "../components/PaymentNotFound/PaymentNotFound";
 import { useTheme } from "@mui/material";
+import Box from "@mui/material/Box"
 import { PaymentsPageFiltersSection } from "./sections/FiltersSection";
 
 /**
@@ -16,6 +18,11 @@ export const PaymentsPage = () => {
         <PaymentsHeader />
 
         <PaymentsPageFiltersSection />
+
+        <Box sx={{ flex: 1, border: "2px dashed", borderColor: 'primary.main' }}>
+          {/* TODO: #26 지출 내역 ui 구현 후 Box를 교체 */}
+          <PaymentNotFound />
+        </Box>
       </div>
     </CommonPageLayout>
   );
@@ -28,6 +35,7 @@ const useStyles = () => {
     root: css`
       display: flex;
       flex-direction: column;
+      flex: 1;
       gap: ${theme.spacing(6)};
     `,
   };
