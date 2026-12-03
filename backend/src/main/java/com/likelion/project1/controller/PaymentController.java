@@ -65,7 +65,8 @@ public class PaymentController {
     }
 
     @GetMapping("/category")
-    public CategoryPaymentResponse getCategoryPaymentList(@RequestParam Category category,
+    public CategoryPaymentResponse getCategoryPaymentList(
+        @RequestParam Category category,
         @PageableDefault(size = 10, sort = "spentDate", direction = Sort.Direction.DESC) Pageable pageable){
         return paymentService.getCategoryPaymentList(category, pageable);
     }
