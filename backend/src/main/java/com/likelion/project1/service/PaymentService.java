@@ -5,6 +5,8 @@ import com.likelion.project1.dto.PaymentCreateRequest;
 import com.likelion.project1.dto.PaymentResponse;
 import com.likelion.project1.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +19,10 @@ import java.util.List;
 public class PaymentService {
     private final PaymentRepository paymentRepository;
 
-    public List<PaymentResponse> getAll() {
-        return paymentRepository.findAll()
-                .stream()
+    public List<PaymentResponse> getAll(Pageable pageable) {
+        return paymentRepository.findAllByDeletedFalse(pageable)
                 .map(PaymentResponse::from)
-                .toList();
+                .getContent();
     }
 
     @Transactional

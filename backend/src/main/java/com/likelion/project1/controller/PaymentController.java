@@ -6,6 +6,9 @@ import com.likelion.project1.service.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import java.net.URI;
@@ -19,8 +22,8 @@ public class PaymentController {
     private final PaymentService paymentService;
 
     @GetMapping
-    public List<PaymentResponse> getAll() {
-        return paymentService.getAll();
+    public List<PaymentResponse> getAll( @PageableDefault(size = 10, sort = "spentDate", direction = Sort.Direction.DESC) Pageable pageable) {
+        return paymentService.getAll(pageable);
     }
 
     @PostMapping
